@@ -41,12 +41,20 @@ Seven application tables: User, UserPreference, SolarPlant, Asset, EnergyReading
 
 ## Local setup
 
-Requires Node 24 and Docker Desktop/Compose, or an existing MySQL 8.4 server.
+Requires Node 24 and a running MySQL 8.4 server. Create the application and test databases using a MySQL administrator account:
+
+```sql
+CREATE DATABASE aeternus CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE aeternus_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'aeternus'@'127.0.0.1' IDENTIFIED BY 'choose-a-local-password';
+GRANT ALL PRIVILEGES ON aeternus.* TO 'aeternus'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON aeternus_test.* TO 'aeternus'@'127.0.0.1';
+```
+
+Copy `.env.example` to `.env`, set that password in both connection URLs, and replace `JWT_SECRET` with a random value. Keep the test database separate: integration and browser tests clear its tables. Then run:
 
 ```bash
 npm install
-# Copy .env.example to .env and replace local database/JWT placeholders.
-docker compose up -d
 npm run db:generate
 npm run db:migrate
 npm run db:seed
@@ -57,7 +65,7 @@ Open **http://127.0.0.1:5173**. The API runs on port 3000. Use the same hostname
 
 The seed creates 12 plants, 72 assets, 30 days of hourly readings, 20 maintenance records and 15 alerts. Its opt-in variables and demo accounts are documented in [docs/DEMO.md](docs/DEMO.md). All telemetry is simulated; no physical devices are connected.
 
-For an existing MySQL server, create separate `aeternus` and `aeternus_test` databases and set DATABASE_URL/TEST_DATABASE_URL. Never share a test database with production. Docker initializes the test database on its first startup.
+For an existing MySQL server, set DATABASE_URL and TEST_DATABASE_URL to the separate databases. Never point tests at production.
 
 ## Environment
 
@@ -68,7 +76,6 @@ For an existing MySQL server, create separate `aeternus` and `aeternus_test` dat
 | JWT_SECRET                               | Random secret of at least 32 characters              |
 | APP_URL                                  | Exact allowed browser origin                         |
 | PORT                                     | API port; Railway supplies this                      |
-| MYSQL_PASSWORD / MYSQL_ROOT_PASSWORD     | Local Docker database initialization                 |
 | DEMO_SEED_ENABLED                        | Explicit seed opt-in                                 |
 | DEMO_ADMIN_EMAIL / DEMO_ADMIN_PASSWORD   | Seeded administrator                                 |
 | DEMO_VIEWER_EMAIL / DEMO_VIEWER_PASSWORD | Seeded viewer                                        |
@@ -113,5 +120,5 @@ Screenshots of the verified running application: [dashboard](docs/screenshots/da
 - Map tiles require an internet connection; all equipment illustrations and fonts are local.
 - Historical telemetry tables show the latest 500 samples in a selected range; CSV exports include all matching samples.
 - Plant selector lists and overview asset health currently support up to 100 records per facility/list.
-- Docker and Railway configurations require validation in the owner's Docker/cloud environment; local verification uses MySQL directly.
+- Railway deployment requires validation in the owner's account; local verification uses MySQL directly.
 - `npm audit --omit=dev` reports three high advisories traced to Prisma CLI's pinned `effect@3.20.0`; review a compatible Prisma update before a production rollout.

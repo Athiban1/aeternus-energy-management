@@ -27,7 +27,7 @@
 - [x] Integration tests against a separately named test MySQL database.
 - [x] Typecheck, lint, production build and browser workflow checks.
 - [x] Review code for specification compliance and security/correctness.
-- [x] Docker Compose, production Dockerfile and Railway configuration.
+- [x] Direct MySQL setup and Railway Railpack configuration.
 - [x] README, ER/architecture diagrams, API collection and deployment instructions.
 - [ ] Commit source, push if authenticated GitHub access is available, deploy if Railway access is available, verify literal URLs.
 
