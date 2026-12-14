@@ -1,0 +1,171 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  ADMIN
+  VIEWER
+}
+enum PlantStatus {
+  OPERATIONAL
+  MAINTENANCE
+  OFFLINE
+  UNDER_CONSTRUCTION
+}
+enum AssetType {
+  SOLAR_PANEL
+  INVERTER
+  BATTERY_STORAGE
+  MONITORING_DEVICE
+  TRANSFORMER
+  ENERGY_METER
+}
+enum AssetStatus {
+  OPERATIONAL
+  UNDER_MAINTENANCE
+  FAULTY
+  OFFLINE
+}
+enum MaintenanceType {
+  PREVENTIVE
+  CORRECTIVE
+  INSPECTION
+}
+enum MaintenanceStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+enum Severity {
+  INFO
+  WARNING
+  CRITICAL
+}
+enum AlertStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+model User {
+  id           String          @id @default(cuid()) @db.VarChar(36)
+  name         String          @db.VarChar(120)
+  email        String          @unique @db.VarChar(191)
+  passwordHash String          @db.VarChar(255)
+  role         Role            @default(VIEWER)
+  createdAt    DateTime        @default(now()) @db.DateTime(3)
+  updatedAt    DateTime        @updatedAt @db.DateTime(3)
+  preferences  UserPreference?
+}
+
+model UserPreference {
+  id                 String   @id @default(cuid()) @db.VarChar(36)
+  userId             String   @unique @db.VarChar(36)
+  compact            Boolean  @default(false)
+  preferredTheme     String   @default("light") @db.VarChar(20)
+  preferredTimeRange Int      @default(7)
+  updatedAt          DateTime @updatedAt @db.DateTime(3)
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SolarPlant {
+  id               String           @id @default(cuid()) @db.VarChar(36)
+  plantCode        String           @unique @db.VarChar(40)
+  name             String           @db.VarChar(150)
+  description      String           @db.Text
+  location         String           @db.VarChar(150)
+  latitude         Decimal?         @db.Decimal(10, 7)
+  longitude        Decimal?         @db.Decimal(10, 7)
+  capacityMWp      Decimal          @db.Decimal(12, 4)
+  commissionedDate DateTime?         @db.Date
+  status           PlantStatus      @default(OPERATIONAL)
+  createdAt        DateTime         @default(now()) @db.DateTime(3)
+  updatedAt        DateTime         @updatedAt @db.DateTime(3)
+  assets           Asset[]
+  readings         EnergyReading[]
+  maintenance      MaintenanceLog[]
+  alerts           Alert[]
+  @@index([status, name])
+  @@index([location])
+}
+
+model Asset {
+  id               String           @id @default(cuid()) @db.VarChar(36)
+  plantId          String           @db.VarChar(36)
+  name             String           @db.VarChar(150)
+  serialNumber     String           @unique @db.VarChar(100)
+  type             AssetType
+  status           AssetStatus      @default(OPERATIONAL)
+  location         String           @db.VarChar(150)
+  installationDate DateTime?         @db.Date
+  manufacturer     String           @db.VarChar(100)
+  model            String           @db.VarChar(100)
+  specifications   String           @db.Text
+  imageUrl         String?          @db.VarChar(500)
+  lastActivity     DateTime?         @db.DateTime(3)
+  createdAt        DateTime         @default(now()) @db.DateTime(3)
+  updatedAt        DateTime         @updatedAt @db.DateTime(3)
+  plant            SolarPlant       @relation(fields: [plantId], references: [id], onDelete: Restrict)
+  maintenanceRecords MaintenanceLog[]
+  alerts           Alert[]
+  @@index([plantId, type, status])
+  @@index([status])
+}
+
+model EnergyReading {
+  id                String     @id @default(cuid()) @db.VarChar(36)
+  plantId           String     @db.VarChar(36)
+  timestamp         DateTime   @db.DateTime(3)
+  powerMW           Decimal    @db.Decimal(12, 5)
+  consumptionMW     Decimal    @db.Decimal(12, 5)
+  intervalMinutes   Int        @default(60)
+  irradiance        Decimal?   @db.Decimal(9, 3)
+  moduleTemperature Decimal?   @db.Decimal(7, 3)
+  source            String     @default("SIMULATED") @db.VarChar(30)
+  plant             SolarPlant @relation(fields: [plantId], references: [id], onDelete: Restrict)
+  @@unique([plantId, timestamp])
+  @@index([timestamp])
+}
+
+model MaintenanceLog {
+  id            String            @id @default(cuid()) @db.VarChar(36)
+  plantId       String            @db.VarChar(36)
+  assetId       String?           @db.VarChar(36)
+  title         String            @db.VarChar(180)
+  type          MaintenanceType
+  technician    String            @db.VarChar(120)
+  scheduledDate DateTime          @db.DateTime(3)
+  completedDate DateTime?         @db.DateTime(3)
+  status        MaintenanceStatus @default(SCHEDULED)
+  notes         String            @db.Text
+  createdAt     DateTime          @default(now()) @db.DateTime(3)
+  updatedAt     DateTime          @updatedAt @db.DateTime(3)
+  plant         SolarPlant        @relation(fields: [plantId], references: [id], onDelete: Restrict)
+  asset         Asset?            @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  @@index([plantId, status, type])
+  @@index([assetId])
+}
+
+model Alert {
+  id             String      @id @default(cuid()) @db.VarChar(36)
+  plantId        String      @db.VarChar(36)
+  assetId        String?     @db.VarChar(36)
+  title          String      @db.VarChar(180)
+  description    String      @db.Text
+  severity       Severity
+  status         AlertStatus @default(OPEN)
+  acknowledgedAt DateTime?   @db.DateTime(3)
+  resolvedAt     DateTime?   @db.DateTime(3)
+  createdAt      DateTime    @default(now()) @db.DateTime(3)
+  updatedAt      DateTime    @updatedAt @db.DateTime(3)
+  plant          SolarPlant  @relation(fields: [plantId], references: [id], onDelete: Restrict)
+  asset          Asset?      @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  @@index([plantId, status, severity])
+  @@index([assetId])
+  @@index([createdAt])
+}
