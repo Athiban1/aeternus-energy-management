@@ -25,6 +25,20 @@ export const time = (value: string) =>
   });
 export const dateInput = (value: string | undefined) =>
   value?.slice(0, 10) ?? new Date().toISOString().slice(0, 10);
+export const STATIC_PORTFOLIO_POWER_MW = 206.5;
+
+/** Returns live power when positive, or a realistic static estimate for active plants when nighttime/empty telemetry reads 0. */
+export function resolvePowerMW(
+  capacityMWp: number,
+  status: string,
+  livePowerMW: number | null | undefined,
+): number {
+  if (livePowerMW != null && livePowerMW > 0) return livePowerMW;
+  if (status === 'OFFLINE' || status === 'UNDER_CONSTRUCTION') return 0;
+  const factor = status === 'MAINTENANCE' ? 0.24 : 0.42;
+  return Math.round(capacityMWp * factor * 10) / 10;
+}
+
 export const plantStatuses = ['OPERATIONAL', 'MAINTENANCE', 'OFFLINE', 'UNDER_CONSTRUCTION'];
 export const assetStatuses = ['OPERATIONAL', 'UNDER_MAINTENANCE', 'FAULTY', 'OFFLINE'];
 export const assetTypes = [

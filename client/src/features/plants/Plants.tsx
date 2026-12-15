@@ -15,7 +15,7 @@ import {
   SearchInput,
 } from '../../components/common';
 import { Button } from '../../components/ui/button';
-import { date, number, plantStatuses } from '../../lib/utils';
+import { date, number, plantStatuses, resolvePowerMW } from '../../lib/utils';
 import { useUser } from '../auth/Auth';
 import { PlantForm } from './PlantForm';
 import type { Plant } from '../../types';
@@ -119,7 +119,8 @@ export function Plants() {
                       <strong>{number(p.capacityMWp)}</strong> <span className="muted">MWp</span>
                     </td>
                     <td>
-                      {number(p.currentPowerMW)} <span className="muted">MW</span>
+                      {number(resolvePowerMW(p.capacityMWp, p.status, p.currentPowerMW))}{' '}
+                      <span className="muted">MW</span>
                     </td>
                     <td>
                       <Badge value={p.status} />

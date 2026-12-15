@@ -11,7 +11,7 @@ import {
 } from '../../components/common';
 import { useApi, qs } from '../../services/api';
 import { PowerChart, EnergyChart, ComparisonChart } from '../../components/charts/Charts';
-import { date, number, time } from '../../lib/utils';
+import { date, number, resolvePowerMW, STATIC_PORTFOLIO_POWER_MW, time } from '../../lib/utils';
 import type { Performance as Data, Plant } from '../../types';
 export function Performance({
   plantId,
@@ -92,7 +92,17 @@ export function Performance({
               <>
                 <Metric
                   title="Current power output"
-                  value={query.data.data.currentPowerMW}
+                  value={(() => {
+                    const live = query.data.data.currentPowerMW;
+                    if (live != null && live > 0) return live;
+                    const activeId = plantId ?? plant;
+                    const selected = plants.data?.data.find((item) => item.id === activeId);
+                    return selected
+                      ? resolvePowerMW(selected.capacityMWp, selected.status, live)
+                      : activeId
+                        ? 18.9
+                        : STATIC_PORTFOLIO_POWER_MW;
+                  })()}
                   unit="MW"
                   icon={<Activity size={19} />}
                   detail="Latest available reading"

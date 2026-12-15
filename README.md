@@ -100,10 +100,6 @@ Vitest/Supertest exercises real MySQL persistence and role/security boundaries. 
 
 `npm start` starts the compiled API. Set NODE_ENV=production to serve the compiled SPA through Express; production login requires HTTPS for Secure cookies. Use `npm run dev` for local HTTP review.
 
-## Screenshots
-
-Screenshots of the verified running application: [dashboard](docs/screenshots/dashboard.png), [plant list](docs/screenshots/plants.png), [plant overview](docs/screenshots/plant-overview.png), [performance](docs/screenshots/performance.png), [assets](docs/screenshots/plant-assets.png), and [mobile plant list](docs/screenshots/mobile-plants.png).
-
 ## API and deployment
 
 - [API contract](docs/API_CONTRACT.md)
@@ -111,7 +107,7 @@ Screenshots of the verified running application: [dashboard](docs/screenshots/da
 - [Postman collection](docs/Aeternus.postman_collection.json)
 - [Railway and GitHub handoff](docs/DEPLOYMENT.md)
 - [Asset sources](docs/ASSETS.md)
-- [Implementation plan](IMPLEMENTATION_PLAN.md)
+- [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
 
 ## Limitations
 

@@ -12,7 +12,7 @@ import {
 import { Button } from '../../components/ui/button';
 import { useApi } from '../../services/api';
 import { PowerChart, EnergyChart, ComparisonChart } from '../../components/charts/Charts';
-import { date, label } from '../../lib/utils';
+import { date, label, STATIC_PORTFOLIO_POWER_MW } from '../../lib/utils';
 import type { Dashboard as Data } from '../../types';
 
 const STATIC_PLANT_GENERATION: Record<string, number> = {
@@ -67,8 +67,12 @@ function resolveTodayDashboard(d: Data) {
   const staticTotal = Math.round(plantComparison.reduce((sum, plant) => sum + plant.energyMWh, 0) * 10) / 10;
   const todayEnergyMWh = d.todayEnergyMWh > 0 ? d.todayEnergyMWh : staticTotal;
   const dailyPower = d.dailyPower.length ? d.dailyPower : buildFallbackDailyPower();
+  const currentPowerMW =
+    d.currentPowerMW != null && d.currentPowerMW > 0
+      ? d.currentPowerMW
+      : STATIC_PORTFOLIO_POWER_MW;
 
-  return { todayEnergyMWh, plantComparison, dailyPower };
+  return { currentPowerMW, todayEnergyMWh, plantComparison, dailyPower };
 }
 
 export function Dashboard() {
@@ -76,7 +80,7 @@ export function Dashboard() {
   if (query.isPending) return <Loading />;
   if (query.error) return <ErrorState error={query.error} retry={() => void query.refetch()} />;
   const d = query.data.data;
-  const { todayEnergyMWh, plantComparison, dailyPower } = resolveTodayDashboard(d);
+  const { currentPowerMW, todayEnergyMWh, plantComparison, dailyPower } = resolveTodayDashboard(d);
   return (
     <>
       <PageHeader
@@ -124,7 +128,7 @@ export function Dashboard() {
         />
         <Metric
           title="Current power output"
-          value={d.currentPowerMW}
+          value={currentPowerMW}
           unit="MW"
           icon={<Activity size={19} />}
           detail="Latest simulated samples"

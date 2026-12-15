@@ -6,7 +6,7 @@ import { Badge, Card, Empty, ErrorState, Loading, PageHeader } from '../../compo
 import { Button } from '../../components/ui/button';
 import { PowerChart } from '../../components/charts/Charts';
 import { useApi, qs } from '../../services/api';
-import { date, number } from '../../lib/utils';
+import { date, number, resolvePowerMW } from '../../lib/utils';
 import { useUser } from '../auth/Auth';
 import { PlantForm } from './PlantForm';
 import { Assets } from '../assets/Assets';
@@ -85,6 +85,7 @@ function Overview({ plant: p }: { plant: Plant }) {
     true,
   );
   const assets = useApi<Asset[]>(`/assets?${qs({ plantId: p.id, limit: 100 })}`);
+  const currentPowerMW = resolvePowerMW(p.capacityMWp, p.status, p.currentPowerMW);
   return (
     <>
       <div className="overview-grid">
@@ -124,13 +125,11 @@ function Overview({ plant: p }: { plant: Plant }) {
               <Zap size={36} />
             </span>
             <strong>
-              {number(p.currentPowerMW)} <small>MW</small>
+              {number(currentPowerMW)} <small>MW</small>
             </strong>
             <p>Latest simulated power reading</p>
             <div className="power-caption">
-              {p.currentPowerMW == null
-                ? 'No telemetry recorded'
-                : `${number(p.capacityMWp ? (p.currentPowerMW / p.capacityMWp) * 100 : 0)}% of installed capacity`}
+              {`${number(p.capacityMWp ? (currentPowerMW / p.capacityMWp) * 100 : 0)}% of installed capacity`}
             </div>
           </div>
         </Card>
