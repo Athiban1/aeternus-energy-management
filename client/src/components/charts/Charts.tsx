@@ -38,11 +38,18 @@ export function PowerChart({ data }: { data: { timestamp: string; powerMW: numbe
           <XAxis
             dataKey="timestamp"
             tickFormatter={time}
+            tick={{ fill: '#000000', fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             minTickGap={45}
           />
-          <YAxis axisLine={false} tickLine={false} width={55} tickFormatter={(v) => number(v, 0)} />
+          <YAxis
+            axisLine={false}
+            tickLine={false}
+            width={55}
+            tick={{ fill: '#000000', fontSize: 11 }}
+            tickFormatter={(v) => number(v, 0)}
+          />
           <Tooltip animationDuration={140}
             labelFormatter={(v) => `${String(v).slice(0, 10)} ${time(String(v))} UTC`}
             formatter={(v) => [`${number(Number(v), 2)} MW`, 'Power']}
@@ -83,11 +90,18 @@ export function EnergyChart({
           <XAxis
             dataKey="date"
             tickFormatter={(v) => String(v).slice(5)}
+            tick={{ fill: '#000000', fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             minTickGap={20}
           />
-          <YAxis width={55} axisLine={false} tickLine={false} tickFormatter={(v) => number(v, 0)} />
+          <YAxis
+            width={55}
+            axisLine={false}
+            tickLine={false}
+            tick={{ fill: '#000000', fontSize: 11 }}
+            tickFormatter={(v) => number(v, 0)}
+          />
           <Tooltip animationDuration={140} formatter={(v, n) => [`${number(Number(v))} MWh`, n]} />
           <Legend iconType="circle" />
           <Bar
@@ -114,33 +128,28 @@ export function EnergyChart({
   );
 }
 export function ComparisonChart({ data }: { data: { name: string; energyMWh: number }[] }) {
-  const motion = useChartMotion(data);
   if (!data.length) return <Empty />;
+  const sorted = [...data].sort((a, b) => b.energyMWh - a.energyMWh);
+  const max = Math.max(...sorted.map((item) => item.energyMWh), 1);
+
   return (
-    <div className="chart" role="img" aria-label="Energy generation by plant in MWh">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} layout="vertical" margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-          <CartesianGrid strokeDasharray="2 5" horizontal={false} stroke="#e9e9e7" />
-          <XAxis
-            type="number"
-            tickFormatter={(v) => number(v, 0)}
-            axisLine={false}
-            tickLine={false}
-          />
-          <YAxis
-            type="category"
-            dataKey="name"
-            width={130}
-            tickFormatter={(v) =>
-              String(v).length > 19 ? String(v).slice(0, 18) + '…' : String(v)
-            }
-            axisLine={false}
-            tickLine={false}
-          />
-          <Tooltip animationDuration={140} formatter={(v) => [`${number(Number(v))} MWh`, 'Generated']} />
-          <Bar {...motion} dataKey="energyMWh" fill="#aaa4ef" radius={[0, 4, 4, 0]} maxBarSize={18} />
-        </BarChart>
-      </ResponsiveContainer>
+    <div className="comparison-chart" role="img" aria-label="Energy generation by plant in MWh">
+      {sorted.map((plant) => {
+        const widthPct = plant.energyMWh > 0 ? Math.max((plant.energyMWh / max) * 100, 2) : 0;
+        return (
+          <div className="comparison-row" key={plant.name}>
+            <div className="comparison-meta">
+              <span className="comparison-name" title={plant.name}>
+                {plant.name}
+              </span>
+              <strong className="comparison-value">{number(plant.energyMWh)} MWh</strong>
+            </div>
+            <div className="comparison-track" aria-hidden="true">
+              <div className="comparison-fill" style={{ width: `${widthPct}%` }} />
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
