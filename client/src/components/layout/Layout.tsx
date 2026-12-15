@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -42,6 +42,44 @@ export function Layout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [profile, setProfile] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!profile) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!profileRef.current?.contains(event.target as Node)) setProfile(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setProfile(false);
+        profileRef.current?.querySelector('button')?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [profile]);
+  useEffect(() => {
+    if (!mobile) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const panel = sidebarRef.current;
+    panel?.querySelector<HTMLButtonElement>('.mobile-close')?.focus();
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setMobile(false); menuRef.current?.focus(); }
+      if (event.key !== 'Tab') return;
+      const items = Array.from(panel?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? []).filter((el) => el.getClientRects().length);
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    };
+    document.addEventListener('keydown', keydown);
+    return () => { document.body.style.overflow = previousOverflow; document.removeEventListener('keydown', keydown); };
+  }, [mobile]);
   const location = useLocation();
   const navigate = useNavigate();
   const summary = useApi<Dashboard>('/dashboard', true, true);
@@ -59,7 +97,9 @@ export function Layout() {
     <div
       className={`app-shell ${collapsed ? 'is-collapsed' : ''} ${user.preferences?.compact ? 'compact' : ''}`}
     >
-      <aside className={`sidebar ${mobile ? 'mobile-open' : ''}`}>
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <aside ref={sidebarRef} id="primary-navigation" aria-label="Primary navigation" className={`sidebar ${mobile ? 'mobile-open' : ''}`}>
+
         <Link to="/dashboard" className="brand">
           <img src="/aeternus_logo.png" alt="Aeternus Energy" className="brand-logo" />
         </Link>
@@ -70,7 +110,6 @@ export function Layout() {
         >
           <X />
         </button>
-        <div className="nav-caption">WORKSPACE</div>
         <nav>
           {links.map(([path, name, Icon], i) => (
             <NavLink
@@ -80,7 +119,8 @@ export function Layout() {
               className={({ isActive }) =>
                 `nav-item ${isActive ? 'active' : ''} ${i === 9 ? 'nav-divider' : ''}`
               }
-              title={collapsed ? name : undefined}
+              title={name}
+              aria-label={name}
             >
               <Icon size={19} />
               <span>{name}</span>
@@ -90,17 +130,21 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="sidebar-bottom">
-          <span className="demo-dot" />
-          <div>
-            Demonstration workspace<small>Simulated telemetry</small>
-          </div>
+        <div className="sidebar-account">
+          <Link to="/settings" title="Account settings" aria-label="Account settings" onClick={() => setMobile(false)}>
+            <span className="avatar" aria-hidden="true">{user.name.split(' ').map((part) => part[0]).slice(0, 2).join('')}</span>
+            <span className="account-name">{user.name}</span>
+          </Link>
+          <Button variant="ghost" size="icon" aria-label="Sign out" title="Sign out" onClick={() => void logout()}><LogOut size={17} /></Button>
         </div>
         <Button
           className="collapse-button"
           variant="ghost"
           onClick={() => setCollapsed(!collapsed)}
           aria-label="Toggle sidebar"
+          aria-expanded={!collapsed}
+          aria-controls="primary-navigation"
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {collapsed ? (
             <PanelLeftOpen size={18} />
@@ -119,11 +163,14 @@ export function Layout() {
           onClick={() => setMobile(false)}
         />
       )}
-      <div className="main-shell">
+      <div className="main-shell" inert={mobile || undefined}>
         <header className="topbar">
           <div className="breadcrumbs">
             <Button
+              ref={menuRef}
               className="mobile-menu"
+              aria-expanded={mobile}
+              aria-controls="primary-navigation"
               variant="ghost"
               size="icon"
               aria-label="Open navigation"
@@ -136,7 +183,7 @@ export function Layout() {
             <strong>{current?.[1] ?? 'Plant details'}</strong>
           </div>
           <div className="topbar-actions">
-            <span className="environment-badge">DEMO DATA</span>
+            <span className="environment-badge">Simulated telemetry</span>
             <Link
               className="notification-button"
               to="/alerts"
@@ -145,9 +192,12 @@ export function Layout() {
               <Bell size={20} />
               {!!summary.data?.data.unreadAlerts && <i>{summary.data.data.unreadAlerts}</i>}
             </Link>
-            <div className="profile-wrapper">
+            <div className="profile-wrapper" ref={profileRef}>
               <button
                 className="profile-button"
+                aria-label="Profile menu"
+                title="Profile menu"
+                aria-controls="profile-menu"
                 onClick={() => setProfile(!profile)}
                 aria-expanded={profile}
               >
@@ -164,7 +214,7 @@ export function Layout() {
                 </span>
               </button>
               {profile && (
-                <div className="profile-menu">
+                <div className="profile-menu" id="profile-menu">
                   <Link to="/settings" onClick={() => setProfile(false)}>
                     <Settings size={16} /> Account settings
                   </Link>
@@ -176,7 +226,7 @@ export function Layout() {
             </div>
           </div>
         </header>
-        <main>
+        <main id="main-content" tabIndex={-1}>
           <Outlet />
         </main>
         <footer>

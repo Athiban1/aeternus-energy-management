@@ -26,6 +26,7 @@ app.disable('x-powered-by');
 if (env.NODE_ENV === 'production') app.set('trust proxy', 1);
 app.use(
   helmet({
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     contentSecurityPolicy: {
       directives: {
         'img-src': ["'self'", 'data:', 'https://*.tile.openstreetmap.org'],

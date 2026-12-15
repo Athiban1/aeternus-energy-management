@@ -31,7 +31,7 @@ export function Sites() {
     <>
       <PageHeader
         title="Sites & projects"
-        description="Explore your solar facilities by location."
+        
       />
       <div className="site-grid">
         {Object.entries(groups).map(([location, plants]) => (
@@ -75,7 +75,7 @@ export function Users() {
     <>
       <PageHeader
         title="Users & roles"
-        description="Manage workspace access with clear administrator and viewer permissions."
+        
         action={
           admin && (
             <Button onClick={() => setAdding(true)}>
@@ -148,7 +148,7 @@ function UserRow({ user, admin }: { user: User; admin: boolean }) {
   return (
     <tr>
       <td>
-        <strong>{user.name}</strong>
+        <span className="member-name"><span className="avatar" aria-hidden="true">{user.name.split(' ').map((part) => part[0]).slice(0, 2).join('')}</span><strong>{user.name}</strong></span>
       </td>
       <td>{user.email}</td>
       <td>
@@ -186,7 +186,7 @@ export function Settings() {
     <>
       <PageHeader
         title="Settings"
-        description="Keep your profile current and choose how your workspace is displayed."
+        
       />
       <Card
         title="Profile & display preferences"
@@ -229,7 +229,7 @@ export function Help() {
     <>
       <PageHeader
         title="Support & help"
-        description="A practical guide to your Aeternus Energy workspace."
+        
       />
       <div className="two-columns">
         <Card title="Working with your portfolio">

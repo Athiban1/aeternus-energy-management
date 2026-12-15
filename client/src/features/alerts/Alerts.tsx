@@ -20,7 +20,7 @@ function AlertRow({ alert: a }: { alert: Alert }) {
   const admin = useUser().role === 'ADMIN';
   const save = useSave(`/alerts/${a.id}`, 'PATCH');
   return (
-    <article className="alert-row">
+    <article className={`alert-row incident-${a.severity.toLowerCase()}`}>
       <span className={`alert-icon severity-${a.severity.toLowerCase()}`}>
         <Bell size={19} />
       </span>
@@ -75,7 +75,7 @@ export function Alerts({ plantId }: { plantId?: string }) {
       {!plantId && (
         <PageHeader
           title="Alerts & notifications"
-          description="Track equipment issues and keep your operations team informed."
+          
         />
       )}
       <div className="toolbar">

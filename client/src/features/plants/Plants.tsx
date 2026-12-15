@@ -35,7 +35,7 @@ export function Plants() {
     <>
       <PageHeader
         title="Solar plant list"
-        description="Manage and monitor every facility in your solar portfolio."
+        
         action={
           admin && (
             <Button onClick={() => setEditing(true)}>
@@ -65,8 +65,7 @@ export function Plants() {
         />
       </div>
       <Card
-        title="Solar plants overview"
-        subtitle="Your registered solar energy facilities"
+        title="Registered facilities"
         action={<span className="count-pill">{query.data?.pagination?.total ?? '—'} plants</span>}
       >
         {query.isPending ? (

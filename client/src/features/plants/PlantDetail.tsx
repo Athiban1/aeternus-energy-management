@@ -37,7 +37,7 @@ export function PlantDetail() {
       <PageHeader
         title={p.name}
         description={
-          p.description || 'Operational data, equipment, and service history for this solar plant.'
+          p.description || ''
         }
         back="/plants"
         action={
@@ -88,7 +88,7 @@ function Overview({ plant: p }: { plant: Plant }) {
   return (
     <>
       <div className="overview-grid">
-        <Card title="Plant information">
+        <Card title="Plant information" className="plant-information">
           <dl className="key-values">
             <div>
               <dt>Plant code</dt>
@@ -118,7 +118,7 @@ function Overview({ plant: p }: { plant: Plant }) {
             </div>
           </dl>
         </Card>
-        <Card title="Current power output">
+        <Card title="Current power output" className="plant-output">
           <div className="power-display">
             <span>
               <Zap size={36} />
@@ -134,7 +134,7 @@ function Overview({ plant: p }: { plant: Plant }) {
             </div>
           </div>
         </Card>
-        <Card title="Plant location">
+        <Card title="Plant location" className="plant-location">
           {p.latitude != null && p.longitude != null ? (
             <>
               <MapContainer
@@ -147,11 +147,12 @@ function Overview({ plant: p }: { plant: Plant }) {
                 <TileLayer
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  referrerPolicy="strict-origin-when-cross-origin"
                 />
                 <CircleMarker
                   center={[Number(p.latitude), Number(p.longitude)]}
                   radius={9}
-                  pathOptions={{ color: '#6366f1', fillColor: '#6366f1', fillOpacity: 0.8 }}
+                  pathOptions={{ color: '#7771ce', fillColor: '#7771ce', fillOpacity: 0.8 }}
                 >
                   <Popup>{p.name}</Popup>
                 </CircleMarker>
@@ -182,7 +183,7 @@ function Overview({ plant: p }: { plant: Plant }) {
             <PowerChart data={perf.data.data.power} />
           )}
         </Card>
-        <Card title="Asset health" subtitle="Current equipment condition">
+        <Card title="Asset health" subtitle="Equipment in the current response (up to 100 assets)">
           {assets.isPending ? (
             <Loading />
           ) : assets.error ? (

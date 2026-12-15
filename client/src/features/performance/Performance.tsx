@@ -29,11 +29,7 @@ export function Performance({
       {!plantId && (
         <PageHeader
           title={consumption ? 'Energy consumption' : 'Performance & insights'}
-          description={
-            consumption
-              ? 'Compare generation and demand across your solar portfolio.'
-              : 'Understand energy output, generation trends, and plant performance.'
-          }
+
         />
       )}
       <div className="toolbar">

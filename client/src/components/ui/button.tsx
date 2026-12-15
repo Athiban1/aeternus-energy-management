@@ -20,7 +20,7 @@ export const Button = forwardRef<HTMLButtonElement, Props>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : 'button';
     return (
-      <Comp ref={ref} className={cn(buttonVariants({ variant, size }), className)} {...props} />
+      <Comp title={size === 'icon' ? props['aria-label'] : undefined} ref={ref} className={cn(buttonVariants({ variant, size }), className)} {...props} />
     );
   },
 );

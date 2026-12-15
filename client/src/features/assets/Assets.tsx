@@ -216,7 +216,7 @@ export function Assets({ plantId }: { plantId?: string }) {
       {!plantId && (
         <PageHeader
           title="Asset management"
-          description="A complete inventory of the equipment powering your portfolio."
+          
         />
       )}
       <div className="toolbar asset-toolbar">

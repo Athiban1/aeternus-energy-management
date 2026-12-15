@@ -43,7 +43,7 @@ export function Reports() {
     <>
       <PageHeader
         title="Reports & exports"
-        description="Download your operational records for analysis and review."
+        
       />
       <Card title="Report filters" subtitle="Select a plant and an inclusive UTC date range.">
         <div className="report-filters">

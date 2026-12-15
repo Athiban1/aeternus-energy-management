@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Inbox,
-  LoaderCircle,
   Search,
   X,
 } from 'lucide-react';
@@ -21,7 +20,7 @@ export function PageHeader({
   back,
 }: {
   title: string;
-  description: string;
+  description?: string;
   action?: ReactNode;
   back?: string;
 }) {
@@ -34,7 +33,7 @@ export function PageHeader({
           </Link>
         )}
         <h1>{title}</h1>
-        <p>{description}</p>
+        {description && <p>{description}</p>}
       </div>
       {action}
     </div>
@@ -105,7 +104,8 @@ export function Metric({
 export function Loading() {
   return (
     <div className="loading" role="status">
-      <LoaderCircle className="spin" size={22} /> Loading operational data…
+      <span className="loading-label">Loading operational data…</span>
+      <div className="skeleton-grid" aria-hidden="true"><i /><i /><i /><i /></div>
     </div>
   );
 }

@@ -4,7 +4,6 @@ import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ShieldCheck, Activity, Leaf } from 'lucide-react';
 import { api, queryClient, useApi, ApiError } from '../../services/api';
 import type { User } from '../../types';
 import { Loading, ErrorState } from '../../components/common';
@@ -53,42 +52,9 @@ export function Login() {
   }
   return (
     <div className="login-page">
-      <section className="login-story">
-        <div className="brand">
-          <img src="/aeternus_logo.png" alt="Aeternus Energy" className="brand-logo" />
-        </div>
-        <div className="login-copy">
-          <span className="eyebrow">SOLAR PLANT MANAGEMENT</span>
-          <h1>
-            Clarity across
-            <br />
-            your solar portfolio.
-          </h1>
-          <p>Monitor generation, manage equipment, and keep your energy operations moving.</p>
-          <div className="solar-art" aria-hidden="true">
-            {Array.from({ length: 12 }, (_, i) => (
-              <div key={i} />
-            ))}
-          </div>
-          <div className="login-features">
-            <span>
-              <Activity size={16} /> Portfolio insights
-            </span>
-            <span>
-              <ShieldCheck size={16} /> Asset oversight
-            </span>
-            <span>
-              <Leaf size={16} /> Renewable energy
-            </span>
-          </div>
-        </div>
-        <small>Demonstration platform · Simulated plant telemetry</small>
-      </section>
-      <section className="login-form">
+      <section className="login-form" aria-label="Sign in">
         <div>
-          <span className="eyebrow">WELCOME BACK</span>
-          <h2>Sign in to your workspace</h2>
-          <p>Access your plants, assets, and performance insights.</p>
+          <img src="/aeternus_logo.png" alt="Aeternus Energy" className="login-logo" />
           <form onSubmit={handleSubmit((v) => login.mutate(v))}>
             <label className="field">
               <span>Email address</span>
@@ -119,15 +85,7 @@ export function Login() {
               {login.isPending ? 'Signing in…' : 'Sign in'}
             </Button>
           </form>
-          <p className="login-note">
-            <ShieldCheck size={16} /> Secure access. Contact your administrator for credentials.
-          </p>
-          <div className="demo-note">
-            Reviewing the application? Demo account setup is documented in{' '}
-            <strong>docs/DEMO.md</strong>.
-          </div>
         </div>
-        <small>Aeternus Energy · Solar operations, connected.</small>
       </section>
     </div>
   );
